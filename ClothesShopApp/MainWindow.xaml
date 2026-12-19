@@ -1,0 +1,118 @@
+﻿<Window x:Class="ClothesShopApp.MainWindow"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        xmlns:vm="clr-namespace:ClothesShopApp.ViewModels"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ClothesShopApp"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="650" Width="500"
+        ResizeMode="NoResize">
+
+    <Window.DataContext>
+        <vm:MainViewModel/>
+    </Window.DataContext>
+    
+    <Grid Background="#181818" TextElement.Foreground="White">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="70"/>
+        </Grid.RowDefinitions>
+
+        <ContentControl Grid.Row="0" Content="{Binding CurrentView}"/>
+
+        <!-- Нижнее меню -->
+        <UniformGrid Grid.Row="2" Rows="1" Background="#181820" Height="55" Margin="0, 10, 0, 0">
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" IsChecked="True">
+                <StackPanel>
+                    
+                    <iconPacks:PackIconMaterial 
+                        Kind="HomeOutline"
+                        Width="20"
+                        Height="20"
+                        Foreground="White"
+                        HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Главная"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               />
+
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+                <StackPanel>
+                    <iconPacks:PackIconMaterial 
+                        Kind="TextSearch"
+                        Width="20"
+                        Height="20"
+                        Foreground="White"
+                        HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Каталог"
+                        Foreground="White"
+                        HorizontalAlignment="Center"
+                        />
+
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+                <StackPanel>
+
+                    <iconPacks:PackIconMaterial 
+                        Kind="ShoppingOutline"
+                        Width="20"
+                        Height="20"
+                        Foreground="White"
+                        HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Корзина"
+                        Foreground="White"
+                        HorizontalAlignment="Center"
+                        />
+
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+                <StackPanel>
+
+                    <iconPacks:PackIconMaterial 
+                        Kind="HeartOutline"
+                        Width="20"
+                        Height="20"
+                        Foreground="White"
+                        HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Виш-лист"
+                        Foreground="White"
+                        HorizontalAlignment="Center"
+                        />
+
+                </StackPanel>
+            </RadioButton>
+
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+                <StackPanel>
+
+                    <iconPacks:PackIconMaterial 
+                        Kind="Login"
+                        Width="20"
+                        Height="20"
+                        Foreground="White"
+                        HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Профиль"
+                        Foreground="White"
+                        HorizontalAlignment="Center"
+                        />
+
+                </StackPanel>
+            </RadioButton>
+
+        </UniformGrid>
+    </Grid>
+</Window>

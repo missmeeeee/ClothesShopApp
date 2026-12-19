@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/ApplicationCore/">
+    <Project Path="Domain/Domain.csproj" Id="66d0d877-77d3-402f-9542-e0d3b25c86b8" />
+    <Project Path="Interfaces/Interfaces.csproj" Id="b0b32f80-f78b-4e2a-bfee-093c9b88db15" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="BLL/BLL.csproj" Id="1d099180-94d8-4d56-8ea9-fff9cd5c2bf3" />
+    <Project Path="DAL/DAL.csproj" Id="d7ebd746-dce9-4163-b7bb-905fe286fa24" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="ClothesShopApp/ClothesShopApp.csproj" />
+  </Folder>
+</Solution>
