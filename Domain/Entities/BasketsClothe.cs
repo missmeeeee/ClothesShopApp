@@ -18,4 +18,5 @@ public partial class BasketsClothe
     public virtual Buyer Buyer { get; set; } = null!;
 
     public virtual ClothesParam ClothesParams { get; set; } = null!;
+
 }
