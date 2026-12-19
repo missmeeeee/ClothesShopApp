@@ -23,8 +23,8 @@
         <ContentControl Grid.Row="0" Content="{Binding CurrentView}"/>
 
         <!-- Нижнее меню -->
-        <UniformGrid Grid.Row="2" Rows="1" Background="#181820" Height="55" Margin="0, 10, 0, 0">
-            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" IsChecked="True">
+        <UniformGrid Grid.Row="1" Rows="1" Background="#181820" Height="55" Margin="0, 10, 0, 0">
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" IsChecked="True" Command="{Binding HomeCommand}">
                 <StackPanel>
                     
                     <iconPacks:PackIconMaterial 
@@ -42,7 +42,7 @@
                 </StackPanel>
             </RadioButton>
 
-            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent" Command="{Binding CatalogCommand}">
                 <StackPanel>
                     <iconPacks:PackIconMaterial 
                         Kind="TextSearch"

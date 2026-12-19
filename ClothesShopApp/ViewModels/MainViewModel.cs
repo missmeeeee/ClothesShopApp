@@ -19,12 +19,14 @@ namespace ClothesShopApp.ViewModels
         #region Создание VM 
 
         private HomeViewModel _homeVM = new();
+        private CatalogViewModel _catalogVM = new(); 
 
         #endregion
 
         #region Комманды
 
         public ICommand HomeCommand { get; }
+        public ICommand CatalogCommand { get; }
 
         #endregion
 
@@ -33,6 +35,7 @@ namespace ClothesShopApp.ViewModels
             _currentView = _homeVM;
 
             HomeCommand = new RelayCommand(_ => CurrentView = _homeVM);
+            CatalogCommand = new RelayCommand(_ => CurrentView = _catalogVM);
         }
     }
 }

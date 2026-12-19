@@ -16,7 +16,7 @@
         <StackPanel Grid.Row="0" Margin="16,12">
             <Border Background="#2C2C2E"
             CornerRadius="10"
-            Height="30"
+            Height="45"
             Margin="15,10">
                 <Grid >
                     <Grid.ColumnDefinitions>
@@ -51,12 +51,12 @@
 
                 <UniformGrid Columns="2">
 
-                    <RadioButton Style="{StaticResource CategoryRadioButton}" 
+                    <RadioButton Style="{StaticResource GenderRadioButton}" 
                          Content="Женщинам"
                          IsChecked="True"
                          GroupName="Category"/>
 
-                    <RadioButton Style="{StaticResource CategoryRadioButton}"
+                    <RadioButton Style="{StaticResource GenderRadioButton}"
                          Content="Мужчинам"
                          GroupName="Category"/>
 
