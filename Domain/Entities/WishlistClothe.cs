@@ -5,17 +5,13 @@ namespace Domain.Entities;
 
 public partial class WishlistClothe
 {
-    public int WishlistClothesId { get; set; }
-
-    public int ClothesId { get; set; }
+    public int WishlistId { get; set; }
 
     public int BuyerId { get; set; }
 
-    public int Quantity { get; set; }
+    public int ClothesId { get; set; }
 
-    public string SelectedSize { get; set; } = null!;
-
-    public string SelectedColor { get; set; } = null!;
+    public DateTime AddedAt { get; set; }
 
     public virtual Buyer Buyer { get; set; } = null!;
 

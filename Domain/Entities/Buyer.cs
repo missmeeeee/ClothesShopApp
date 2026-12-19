@@ -7,15 +7,21 @@ public partial class Buyer
 {
     public int BuyerId { get; set; }
 
-    public string UserLogin { get; set; } = null!;
+    public int UserId { get; set; }
 
     public string Name { get; set; } = null!;
+
+    public string? Surname { get; set; }
+
+    public string? Phone { get; set; }
+
+    public string? Email { get; set; }
 
     public virtual ICollection<BasketsClothe> BasketsClothes { get; set; } = new List<BasketsClothe>();
 
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
 
-    public virtual User UserLoginNavigation { get; set; } = null!;
+    public virtual User User { get; set; } = null!;
 
     public virtual ICollection<WishlistClothe> WishlistClothes { get; set; } = new List<WishlistClothe>();
 }

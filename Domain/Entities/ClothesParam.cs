@@ -13,9 +13,13 @@ public partial class ClothesParam
 
     public string Size { get; set; } = null!;
 
-    public int Quantity { get; set; }
-
     public string Color { get; set; } = null!;
 
+    public int Quantity { get; set; }
+
+    public virtual ICollection<BasketsClothe> BasketsClothes { get; set; } = new List<BasketsClothe>();
+
     public virtual Clothe Clothes { get; set; } = null!;
+
+    public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 }
