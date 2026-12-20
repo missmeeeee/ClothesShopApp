@@ -4,7 +4,7 @@
              xmlns:vm="clr-namespace:ClothesShopApp.ViewModels"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ClothesShopApp"
-             StartupUri="MainWindow.xaml">
+             >
     <Application.Resources>
         <ResourceDictionary>
 
@@ -15,8 +15,11 @@
             <DataTemplate DataType="{x:Type vm:CatalogViewModel}">
                 <view:CatalogView/>
             </DataTemplate>
-                          
 
+            <DataTemplate DataType="{x:Type vm:BaseViewModel}">
+                <view:BasketView/>
+            </DataTemplate>
+            
             <ResourceDictionary.MergedDictionaries>
 
                 <ResourceDictionary Source="/Resources/Button.xaml"/>

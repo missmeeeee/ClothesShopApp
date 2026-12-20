@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Interfaces.DTO;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -6,13 +7,24 @@ namespace ClothesShopApp.ViewModels
 {
     public class BasketItemViewModel : BaseViewModel
     {
+        #region Информация о товаре
+        public int BasketId { get; set; }
+        public int ClothesId { get; set; }
+        public int ClothesParamsId { get; set; }
+        public int CategoryId { get; set; }
+        public int? ParentCategoryId { get; set; }
         public string Name { get; set; } = "";
+        public string? Brand { get; set; }
+        public string CategoryName { get; set; } = "";
         public string Color { get; set; } = "";
         public string Size { get; set; } = "";
         public string? ImagePath { get; set; }
         public decimal Price { get; set; }
+        public int StockQuantity { get; set; }
+        #endregion
 
-        private int _quantity = 1;
+        #region Количество товара
+        private int _quantity;
         public int Quantity
         {
             get => _quantity; 
@@ -24,10 +36,18 @@ namespace ClothesShopApp.ViewModels
 
                 // Изменяем значения общей стоимости в заказе
                 OnPropertyChanged();
-                //OnPropertyChanged(nameof(TotalPrice));
+                OnPropertyChanged(nameof(TotalPrice));
+                OnPropertyChanged(nameof(CanIncrease));
+                OnPropertyChanged(nameof(CanDecrease));
             }
         }
 
+        public bool CanIncrease => Quantity < StockQuantity;
+        public bool CanDecrease => Quantity > 1;
+        public bool IsAvailable => StockQuantity > 0;
+        #endregion
+
+        #region Товар выбран
         private bool _isSelected = true;
         public bool IsSelected
         {
@@ -40,66 +60,30 @@ namespace ClothesShopApp.ViewModels
                 OnPropertyChanged();
             }
         }
+        #endregion
 
-        // Промокод пользователя       
-        private string _promoCode = "";
-        public string PromoCode
+        #region Стоимость
+
+        public decimal TotalPrice => Price * Quantity;
+
+        #endregion
+
+        public BasketItemViewModel(BasketItemDTO dto)
         {
-            get => _promoCode;
-            set
-            {
-                if (_promoCode == value) return;
-
-                _promoCode = value;
-                OnPropertyChanged();
-
-                DiscountPercent = 0;
-                PromoMessage = "";
-            }
+            BasketId = dto.BasketId;
+            ClothesId = dto.ClothesId;
+            ClothesParamsId = dto.ClothesParamsId;
+            CategoryId = dto.CategoryId;
+            ParentCategoryId = dto.ParentCategoryId;
+            Name = dto.Name;
+            Brand = dto.Brand;
+            CategoryName = dto.CategoryName;
+            Color = dto.Color;
+            Size = dto.Size;
+            ImagePath = dto.ImagePath;
+            Price = dto.Price;
+            StockQuantity = dto.StockQuantity;
+            _quantity = dto.Quantity;
         }
-
-        // Процент скидки
-        private int _discountPercent;
-        public int DiscountPercent
-        {
-            get => _discountPercent;
-            set
-            {
-                _discountPercent = value;
-
-                OnPropertyChanged();
-                OnPropertyChanged(nameof(Discount));
-                ///OnPropertyChanged(nameof(TotalPrice));
-            }
-        }
-
-        // Сообщение о применении купона
-        private string _promoMessage = "";
-        public string PromoMessage
-        {
-            get => _promoMessage;
-            set
-            {
-                _promoMessage = value;
-                OnPropertyChanged();
-            }
-        }
-
-        private decimal _discount;
-        public decimal Discount
-        {
-            get => _discount;
-            private set
-            {
-                _discount = value;
-
-                OnPropertyChanged();
-                //OnPropertyChanged(nameof(TotalPrice));
-            }
-        }
-
-        //public decimal Subtotal => Items.Where
-        // Сумма скидки
-        //public decimal TotalPrice => Subtotal - Discount;
     }
 }

@@ -10,10 +10,6 @@
         Title="MainWindow" Height="650" Width="500"
         ResizeMode="NoResize">
 
-    <Window.DataContext>
-        <vm:MainViewModel/>
-    </Window.DataContext>
-    
     <Grid Background="#181818" TextElement.Foreground="White">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
