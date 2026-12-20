@@ -1,5 +1,6 @@
 ﻿using BLL.Services;
 using BLL.Utility;
+using ClothesShopApp.Services;
 using ClothesShopApp.ViewModels;
 using Interfaces.Services;
 using Microsoft.Extensions.Configuration;
@@ -54,6 +55,7 @@ namespace ClothesShopApp
             // Services
             services.AddScoped<IBasketService, BasketService>();
             services.AddSingleton<ICurrentUserService, CurrentUserService>();
+            services.AddSingleton<INavigationService, NavigationService>();
 
             // ViewModels
             services.AddSingleton<MainViewModel>();

@@ -1,4 +1,4 @@
-﻿using Interfaces.Services;
+using Interfaces.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +7,19 @@ namespace BLL.Services
 {
     public class CurrentUserService : ICurrentUserService
     {
-        public int? BuyerId { get; set; }
+        private int? _buyerId;
+        public event EventHandler? BuyerChanged;
+
+        public int? BuyerId
+        {
+            get => _buyerId;
+            set
+            {
+                if (_buyerId == value) return;
+                _buyerId = value;
+                BuyerChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
 
         public bool IsAuthenticated => BuyerId.HasValue;
     }

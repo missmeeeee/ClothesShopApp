@@ -1,12 +1,9 @@
-﻿using BLL.Services;
 using ClothesShopApp.Commands;
 using Interfaces.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Text;
 using System.Windows.Input;
 
 namespace ClothesShopApp.ViewModels
@@ -23,6 +20,8 @@ namespace ClothesShopApp.ViewModels
         private decimal _discount;
         private string _errorMessage = "";
         private bool _isBusy;
+        private bool _updatingSelection;
+        private int _session;
 
         #endregion
 
@@ -46,10 +45,12 @@ namespace ClothesShopApp.ViewModels
 
             private set
             {
+                if (_isBusy == value) return;
                 _isBusy = value;
 
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsNotBusy));
+                CommandManager.InvalidateRequerySuggested();
             }
         }
         public bool IsNotBusy => !IsBusy;
@@ -64,6 +65,7 @@ namespace ClothesShopApp.ViewModels
 
             private set
             {
+                if (_errorMessage == value) return;
                 _errorMessage = value;
                 OnPropertyChanged();
             }
@@ -90,12 +92,17 @@ namespace ClothesShopApp.ViewModels
 
             set
             {
-                foreach (var item in Items)
+                _updatingSelection = true;
+                try
                 {
-                    item.IsSelected = value;
+                    foreach (var item in Items)
+                        item.IsSelected = value;
                 }
-
-                OnPropertyChanged();
+                finally
+                {
+                    _updatingSelection = false;
+                    UpdateBasket();
+                }
             }
         }
 
@@ -113,6 +120,7 @@ namespace ClothesShopApp.ViewModels
 
             private set
             {
+                if (_discount == value) return;
                 _discount = value;
 
                 OnPropertyChanged();
@@ -152,6 +160,7 @@ namespace ClothesShopApp.ViewModels
 
             private set
             {
+                if (_promoMessage == value) return;
                 _promoMessage = value;
                 OnPropertyChanged();
             }
@@ -166,17 +175,13 @@ namespace ClothesShopApp.ViewModels
         /// </summary>
         public Task LoadBasketAsync()
         {
-            return ExecuteAsync(async (basketService, buyerId) =>
+            return ExecuteAsync(async (basketService, buyerId, session) =>
             {
                 var items = await basketService
                     .GetBasketAsync(buyerId);
 
-                foreach (var item in Items)
-                {
-                    item.PropertyChanged -= ItemPropertyChanged;
-                }
-
-                Items.Clear();
+                if (session != _session) return;
+                ClearItems();
 
                 foreach (var item in items)
                 {
@@ -198,9 +203,18 @@ namespace ClothesShopApp.ViewModels
             BasketItemViewModel item,
             int difference)
         {
-            return ExecuteAsync(async (basketService, buyerId) =>
+            return ExecuteAsync(async (basketService, buyerId, session) =>
             {
+                if (!Items.Contains(item)) return;
+                if (item.StockQuantity <= 0)
+                {
+                    ErrorMessage = "Товар закончился";
+                    return;
+                }
+
                 int newQuantity = item.Quantity + difference;
+                if (difference < 0)
+                    newQuantity = Math.Min(newQuantity, item.StockQuantity);
 
                 if (newQuantity < 1)
                     return;
@@ -213,7 +227,7 @@ namespace ClothesShopApp.ViewModels
                     item.BasketId,
                     newQuantity);
 
-                item.Quantity = newQuantity;
+                if (session == _session) item.Quantity = newQuantity;
             });
         }
 
@@ -222,7 +236,7 @@ namespace ClothesShopApp.ViewModels
         /// </summary>
         private Task RemoveSelectedAsync()
         {
-            return ExecuteAsync(async (basketService, buyerId) =>
+            return ExecuteAsync(async (basketService, buyerId, session) =>
             {
                 var selectedItems = Items
                     .Where(item => item.IsSelected)
@@ -236,6 +250,7 @@ namespace ClothesShopApp.ViewModels
                             buyerId,
                             item.BasketId);
 
+                        if (session != _session) return;
                         item.PropertyChanged -= ItemPropertyChanged;
 
                         Items.Remove(item);
@@ -243,7 +258,7 @@ namespace ClothesShopApp.ViewModels
                 }
                 finally
                 {
-                    UpdateBasket();
+                    if (session == _session) UpdateBasket();
                 }
             });
         }
@@ -253,16 +268,12 @@ namespace ClothesShopApp.ViewModels
         /// </summary>
         private Task ClearBasketAsync()
         {
-            return ExecuteAsync(async (basketService, buyerId) =>
+            return ExecuteAsync(async (basketService, buyerId, session) =>
             {
                 await basketService.ClearBasketAsync(buyerId);
 
-                foreach (var item in Items)
-                {
-                    item.PropertyChanged -= ItemPropertyChanged;
-                }
-
-                Items.Clear();
+                if (session != _session) return;
+                ClearItems();
 
                 UpdateBasket();
             });
@@ -275,6 +286,8 @@ namespace ClothesShopApp.ViewModels
            object? sender,
            PropertyChangedEventArgs e)
         {
+            if (_updatingSelection) return;
+
             if (e.PropertyName ==
                     nameof(BasketItemViewModel.Quantity)
                 ||
@@ -283,6 +296,23 @@ namespace ClothesShopApp.ViewModels
             {
                 UpdateBasket();
             }
+        }
+
+        private void ClearItems()
+        {
+            foreach (var item in Items)
+                item.PropertyChanged -= ItemPropertyChanged;
+
+            Items.Clear();
+        }
+
+        private void OnBuyerChanged(object? sender, EventArgs e)
+        {
+            _session++;
+            ClearItems();
+            PromoCode = "";
+            ErrorMessage = "";
+            UpdateBasket();
         }
 
         private void UpdateBasket()
@@ -306,14 +336,16 @@ namespace ClothesShopApp.ViewModels
             OnPropertyChanged(nameof(HasItems));
 
             OnPropertyChanged(nameof(HasSelectedItems));
+            CommandManager.InvalidateRequerySuggested();
         }
 
         /// <summary>
         /// Обработка операций
         /// </summary>
-        private async Task ExecuteAsync(Func<IBasketService, int, Task> action)
+        private async Task ExecuteAsync(Func<IBasketService, int, int, Task> action)
         {
-            if (_isBusy) return;
+            if (IsBusy) return;
+            int session = _session;
 
             if (_currentUserService.BuyerId is not int buyerId)
             {
@@ -332,15 +364,15 @@ namespace ClothesShopApp.ViewModels
                 var basketService = scope.ServiceProvider
                     .GetRequiredService<IBasketService>();
 
-                await action(basketService, buyerId);
+                await action(basketService, buyerId, session);
             }
             catch (InvalidOperationException ex)
             {
-                ErrorMessage = ex.Message;
+                if (session == _session) ErrorMessage = ex.Message;
             }
             catch (Exception)
             {
-                ErrorMessage = "Ошибка при выполнении операции";
+                if (session == _session) ErrorMessage = "Ошибка при выполнении операции";
             }
             finally
             {
@@ -355,9 +387,10 @@ namespace ClothesShopApp.ViewModels
         {
             _scopeFactory = scopeFactory;
             _currentUserService = currentUserService;
+            _currentUserService.BuyerChanged += OnBuyerChanged;
 
             LoadBasketCommand = new RelayCommand(
-                async _ => await LoadBasketAsync(),
+                _ => LoadBasketAsync(),
                 _ => !IsBusy);
 
             IncreaseCommand = new RelayCommand(
@@ -381,11 +414,11 @@ namespace ClothesShopApp.ViewModels
                 _ => !IsBusy);
 
             RemoveSelectedCommand = new RelayCommand(
-                async _ => await RemoveSelectedAsync(),
+                _ => RemoveSelectedAsync(),
                 _ => !IsBusy && HasSelectedItems);
 
             ClearBasketCommand = new RelayCommand(
-                async _ => await ClearBasketAsync(),
+                _ => ClearBasketAsync(),
                 _ => !IsBusy && HasItems);
         }
     }

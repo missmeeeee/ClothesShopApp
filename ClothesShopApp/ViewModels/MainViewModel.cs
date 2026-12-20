@@ -1,4 +1,5 @@
-﻿using ClothesShopApp.Commands;
+using ClothesShopApp.Commands;
+using ClothesShopApp.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,49 +9,49 @@ namespace ClothesShopApp.ViewModels
 {
     public class MainViewModel : BaseViewModel
     {
-        private BaseViewModel _currentView;
-
-        public BaseViewModel CurrentView
-        {
-            get => _currentView;
-            set { _currentView = value; OnPropertyChanged(); }
-        }
-
-        #region Создание VM 
-
-        private HomeViewModel _homeVM;
-        private CatalogViewModel _catalogVM;
-        private BasketViewModel _basketVM;
-
-        #endregion
+        private readonly INavigationService _navigationService;
+        public BaseViewModel? CurrentView => _navigationService.CurrentView;
 
         #region Комманды
 
         public ICommand HomeCommand { get; }
         public ICommand CatalogCommand { get; }
         public ICommand BasketCommand { get; }
-
+        public ICommand BackCommand { get; }
         #endregion
 
-        public MainViewModel(
-            HomeViewModel homeViewModel, 
-            CatalogViewModel catalogViewModel,
-            BasketViewModel basketViewModel)
+        public MainViewModel(INavigationService navigationService)
         {
-            _homeVM = homeViewModel;
-            _catalogVM = catalogViewModel;
-            _basketVM = basketViewModel;
+            _navigationService = navigationService;
 
-            _currentView = _homeVM;
+            _navigationService.CurrentViewChanged += OnCurrentViewChanged;
 
-            HomeCommand = new RelayCommand(_ => CurrentView = _homeVM);
-            CatalogCommand = new RelayCommand(_ => CurrentView = _catalogVM);
-            BasketCommand = new RelayCommand(async _ => 
+            HomeCommand = new RelayCommand(
+                _ => _navigationService.NavigateTo<HomeViewModel>());
+
+            CatalogCommand = new RelayCommand(
+                _ => _navigationService.NavigateTo<CatalogViewModel>());
+
+            BasketCommand = new AsyncRelayCommand(async _ =>
             {
-                CurrentView = _basketVM;
+                _navigationService.NavigateTo<BasketViewModel>();
 
-                await _basketVM.LoadBasketAsync();
-            });  
+                if (CurrentView is BasketViewModel basket) { await basket.LoadBasketAsync(); }
+                
+            });
+
+            BackCommand = new RelayCommand(
+                _ => _navigationService.GoBack(),
+                _ => _navigationService.CanGoBack);
+
+            _navigationService.NavigateTo<HomeViewModel>();
+        }
+
+        private void OnCurrentViewChanged()
+        {
+            OnPropertyChanged(nameof(CurrentView));
+
+            CommandManager.InvalidateRequerySuggested();
         }
     }
 }
