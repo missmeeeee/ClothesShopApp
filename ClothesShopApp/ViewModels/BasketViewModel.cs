@@ -1,4 +1,5 @@
 using ClothesShopApp.Commands;
+using ClothesShopApp.Services;
 using Interfaces.Services;
 using Microsoft.Extensions.DependencyInjection;
 using System;
@@ -8,7 +9,7 @@ using System.Windows.Input;
 
 namespace ClothesShopApp.ViewModels
 {
-    public class BasketViewModel : BaseViewModel
+    public class BasketViewModel : BaseViewModel, INavigationAware
     {
         private readonly IServiceScopeFactory _scopeFactory;
 
@@ -381,6 +382,20 @@ namespace ClothesShopApp.ViewModels
         }
 
         #endregion
+
+        #region Навигация 
+        /// <summary>
+        /// Вызывается при открытии корзины
+        /// </summary>
+        public Task OnNavigatedToAsync() =>  LoadBasketAsync();
+
+        /// <summary>
+        /// Вызывается при уходе из корзины
+        /// </summary>
+        public void OnNavigatedFrom() => ErrorMessage = "";
+
+        #endregion
+
         public BasketViewModel(
             IServiceScopeFactory scopeFactory,
             ICurrentUserService currentUserService)

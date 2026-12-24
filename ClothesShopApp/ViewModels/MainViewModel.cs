@@ -1,4 +1,4 @@
-using ClothesShopApp.Commands;
+﻿using ClothesShopApp.Commands;
 using ClothesShopApp.Services;
 using System;
 using System.Collections.Generic;
@@ -26,25 +26,18 @@ namespace ClothesShopApp.ViewModels
 
             _navigationService.CurrentViewChanged += OnCurrentViewChanged;
 
-            HomeCommand = new RelayCommand(
-                _ => _navigationService.NavigateTo<HomeViewModel>());
+            HomeCommand = new AsyncRelayCommand(
+                _ => _navigationService.NavigateToAsync<HomeViewModel>());
 
-            CatalogCommand = new RelayCommand(
-                _ => _navigationService.NavigateTo<CatalogViewModel>());
+            CatalogCommand = new AsyncRelayCommand(
+                _ => _navigationService.NavigateToAsync<CatalogViewModel>());
 
-            BasketCommand = new AsyncRelayCommand(async _ =>
-            {
-                _navigationService.NavigateTo<BasketViewModel>();
+            BasketCommand = new AsyncRelayCommand(
+                _ => _navigationService.NavigateToAsync<BasketViewModel>());
 
-                if (CurrentView is BasketViewModel basket) { await basket.LoadBasketAsync(); }
-                
-            });
-
-            BackCommand = new RelayCommand(
-                _ => _navigationService.GoBack(),
+            BackCommand = new AsyncRelayCommand(
+                _ => _navigationService.GoBackAsync(),
                 _ => _navigationService.CanGoBack);
-
-            _navigationService.NavigateTo<HomeViewModel>();
         }
 
         private void OnCurrentViewChanged()

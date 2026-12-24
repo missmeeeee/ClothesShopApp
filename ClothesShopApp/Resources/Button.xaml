@@ -162,4 +162,111 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+    <!-- Кнопки изменения количества -->
+    <Style x:Key="QuantityButton"
+       TargetType="Button">
+
+        <Setter Property="Width" Value="35"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+
+        <Setter Property="Template">
+            <Setter.Value>
+
+                <ControlTemplate TargetType="Button">
+
+                    <Border x:Name="ButtonBorder"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="5">
+
+                        <ContentPresenter
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"/>
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsMouseOver"
+                             Value="True">
+
+                            <Setter TargetName="ButtonBorder"
+                                Property="Background"
+                                Value="#444446"/>
+
+                        </Trigger>
+
+                        <Trigger Property="IsEnabled"
+                             Value="False">
+
+                            <Setter Property="Opacity"
+                                Value="0.3"/>
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+
+    <!-- Флажки выбора товаров -->
+    <Style x:Key="BasketCheckBox"
+       TargetType="CheckBox">
+
+        <Setter Property="Width" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="Cursor" Value="Hand"/>
+
+        <Setter Property="Template">
+            <Setter.Value>
+
+                <ControlTemplate TargetType="CheckBox">
+
+                    <Border x:Name="Box"
+                        Background="Transparent"
+                        BorderBrush="#888888"
+                        BorderThickness="1">
+
+                        <Path x:Name="CheckMark"
+                          Data="M 2,8 L 7,13 L 17,2"
+                          Stroke="#181818"
+                          StrokeThickness="2.5"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Visibility="Collapsed"/>
+
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+
+                        <Trigger Property="IsChecked"
+                             Value="True">
+
+                            <Setter TargetName="Box"
+                                Property="Background"
+                                Value="White"/>
+
+                            <Setter TargetName="CheckMark"
+                                Property="Visibility"
+                                Value="Visible"/>
+
+                        </Trigger>
+
+                    </ControlTemplate.Triggers>
+
+                </ControlTemplate>
+
+            </Setter.Value>
+        </Setter>
+
+    </Style>
+    
 </ResourceDictionary>

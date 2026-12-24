@@ -7,30 +7,69 @@ namespace ClothesShopApp.Services
     {
         private readonly IServiceProvider _serviceProvider; // Получение реализаций DI
         private readonly Stack<BaseViewModel> _history = new();
+        private bool _isNavigating;
         public BaseViewModel? CurrentView { get; private set; }
         public bool CanGoBack => _history.Count > 0;
         public event Action? CurrentViewChanged;
         public NavigationService(IServiceProvider serviceProvider) { _serviceProvider = serviceProvider; }
 
-        public void NavigateTo<TViewModel>() where TViewModel : BaseViewModel
+        public async Task NavigateToAsync<TViewModel>() where TViewModel : BaseViewModel
         {
-            var viewModel = _serviceProvider.GetRequiredService<TViewModel>(); // Получение реализации ViewModel
+            if (_isNavigating)
+                return;
 
-            if (ReferenceEquals(CurrentView, viewModel)) return; // Если в стеке это одна и та же страница
+            var viewModel = _serviceProvider
+                .GetRequiredService<TViewModel>();
 
-            if (CurrentView != null) { _history.Push(CurrentView); }
-            
-            CurrentView = viewModel;
-            CurrentViewChanged?.Invoke();
+            if (ReferenceEquals(CurrentView, viewModel))
+                return;
+
+            await ChangeViewAsync(viewModel, true);
         }
 
-        public void GoBack()
+        // Возврат на предыдущую страницу
+        public async Task GoBackAsync()
         {
-            if (!CanGoBack) return;
+            if (!CanGoBack || _isNavigating)
+                return;
 
-            CurrentView = _history.Pop();
+            var previousView = _history.Peek();
 
-            CurrentViewChanged?.Invoke();
+            await ChangeViewAsync(previousView, false);
+        }
+
+        private async Task ChangeViewAsync(BaseViewModel viewModel, bool saveHistory)
+        {
+            try
+            {
+                _isNavigating = true;
+
+                // Уход с текущей страницы
+                if (CurrentView is INavigationAware currentPage)
+                {
+                    currentPage.OnNavigatedFrom();
+                }
+
+                // Обновление текущей страницы
+                if (saveHistory)
+                {
+                    if (CurrentView != null) { _history.Push(CurrentView); }
+                }
+                else
+                {
+                    _history.Pop();
+                }
+                // Установка новой страницы
+                CurrentView = viewModel;
+
+                CurrentViewChanged?.Invoke();
+
+                // Загрузка новой страницы
+                if (CurrentView is INavigationAware newPage) { await newPage.OnNavigatedToAsync(); }
+            } finally
+            {
+                _isNavigating = false;
+            }
         }
     }
 }

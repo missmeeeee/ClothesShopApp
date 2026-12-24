@@ -15,27 +15,48 @@ namespace ClothesShopApp
     public partial class App : Application
     {
         private ServiceProvider? _serviceProvider;
-        protected override void OnStartup(StartupEventArgs e)
+        protected override async void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
-            var services = new ServiceCollection(); // Коллекция регулирующая зависимости
+            try
+            {
+                var services = new ServiceCollection();
 
-            ConfigureServices(services); // Регистрация зависимостей
+                ConfigureServices(services);
 
-            // Контейнер который создает объекты и передает им зависимости
-            _serviceProvider = services.BuildServiceProvider(
-                new ServiceProviderOptions
-                {
-                    ValidateScopes = true,
-                    ValidateOnBuild = true
-                }); 
+                _serviceProvider = services.BuildServiceProvider(
+                    new ServiceProviderOptions
+                    {
+                        ValidateScopes = true,
+                        ValidateOnBuild = true
+                    });
 
-            var mainWindow = _serviceProvider.GetRequiredService<MainWindow>(); // Создание главного окна
+                var mainWindow = _serviceProvider
+                    .GetRequiredService<MainWindow>();
 
-            MainWindow = mainWindow;
+                MainWindow = mainWindow;
 
-            mainWindow.Show();
+                mainWindow.Show();
+
+                // Получение сервиса навигации
+                var navigationService = _serviceProvider
+                    .GetRequiredService<INavigationService>();
+
+                // Открытие начальной страницы
+                await navigationService
+                    .NavigateToAsync<HomeViewModel>();
+             }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.Message,
+                    "Ошибка запуска приложения",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+
+                Shutdown();
+            }
         }
 
         private void ConfigureServices(IServiceCollection services)
