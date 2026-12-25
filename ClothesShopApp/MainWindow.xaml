@@ -91,7 +91,7 @@
                 </StackPanel>
             </RadioButton>
 
-            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent">
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent" Command="{Binding OpenLoginCommand}">
                 <StackPanel>
 
                     <iconPacks:PackIconMaterial 

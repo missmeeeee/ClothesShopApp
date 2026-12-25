@@ -307,12 +307,16 @@ namespace ClothesShopApp.ViewModels
             Items.Clear();
         }
 
-        private void OnBuyerChanged(object? sender, EventArgs e)
+        private void OnUserChanged(object? sender, EventArgs e)
         {
             _session++;
+
             ClearItems();
+
             PromoCode = "";
+
             ErrorMessage = "";
+
             UpdateBasket();
         }
 
@@ -348,11 +352,17 @@ namespace ClothesShopApp.ViewModels
             if (IsBusy) return;
             int session = _session;
 
-            if (_currentUserService.BuyerId is not int buyerId)
+            if (!_currentUserService.IsAuthenticated)
             {
                 ErrorMessage = "Необходимо авторизоваться";
                 return;
             }
+
+            if (_currentUserService.BuyerId is not int buyerId)
+            {
+                ErrorMessage = "Корзина доступна только покупателям";
+                return;
+            } 
 
             try
             {
@@ -402,7 +412,7 @@ namespace ClothesShopApp.ViewModels
         {
             _scopeFactory = scopeFactory;
             _currentUserService = currentUserService;
-            _currentUserService.BuyerChanged += OnBuyerChanged;
+            _currentUserService.UserChanged += OnUserChanged;
 
             LoadBasketCommand = new RelayCommand(
                 _ => LoadBasketAsync(),

@@ -16,13 +16,21 @@
                 <view:CatalogView/>
             </DataTemplate>
 
-            <DataTemplate DataType="{x:Type vm:BaseViewModel}">
+            <DataTemplate DataType="{x:Type vm:BasketViewModel}">
                 <view:BasketView/>
             </DataTemplate>
-            
+
+            <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+                <view:LoginView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:RegistrationViewModel}">
+                <view:RegistrationView/>
+            </DataTemplate>
             <ResourceDictionary.MergedDictionaries>
 
                 <ResourceDictionary Source="/Resources/Button.xaml"/>
+                <ResourceDictionary Source="/Resources/Input.xaml"/>
 
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

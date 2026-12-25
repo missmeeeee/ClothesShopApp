@@ -18,6 +18,7 @@ namespace ClothesShopApp.ViewModels
         public ICommand CatalogCommand { get; }
         public ICommand BasketCommand { get; }
         public ICommand BackCommand { get; }
+        public ICommand OpenLoginCommand { get; }
         #endregion
 
         public MainViewModel(INavigationService navigationService)
@@ -38,6 +39,9 @@ namespace ClothesShopApp.ViewModels
             BackCommand = new AsyncRelayCommand(
                 _ => _navigationService.GoBackAsync(),
                 _ => _navigationService.CanGoBack);
+
+            OpenLoginCommand = new AsyncRelayCommand(
+                _ => _navigationService.NavigateToAsync<LoginViewModel>());
         }
 
         private void OnCurrentViewChanged()

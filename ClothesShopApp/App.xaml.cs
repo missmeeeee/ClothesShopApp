@@ -77,12 +77,16 @@ namespace ClothesShopApp
             services.AddScoped<IBasketService, BasketService>();
             services.AddSingleton<ICurrentUserService, CurrentUserService>();
             services.AddSingleton<INavigationService, NavigationService>();
+            services.AddSingleton<IPasswordService, PasswordService>();
+            services.AddScoped<IAuthService, AuthService>();
 
             // ViewModels
             services.AddSingleton<MainViewModel>();
             services.AddSingleton<HomeViewModel>();
             services.AddSingleton<CatalogViewModel>();
             services.AddSingleton<BasketViewModel>();
+            services.AddSingleton<LoginViewModel>();
+            services.AddSingleton<RegistrationViewModel>();
 
             // Windows
             services.AddSingleton<MainWindow>();
