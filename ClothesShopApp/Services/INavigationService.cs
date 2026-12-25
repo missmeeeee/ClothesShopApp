@@ -14,5 +14,7 @@ namespace ClothesShopApp.Services
 
         Task NavigateToAsync<TViewModel>() where TViewModel : BaseViewModel;
         Task GoBackAsync(); // Возврат на предыдущюю страницу
+
+        void ClearHistory();
     }
 }

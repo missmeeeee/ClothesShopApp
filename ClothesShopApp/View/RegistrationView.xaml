@@ -7,7 +7,9 @@
              xmlns:local="clr-namespace:ClothesShopApp.View"
              mc:Ignorable="d" 
              d:DesignHeight="550" d:DesignWidth="500"
-             Unloaded="UserControl_Unloaded">
+             Unloaded="UserControl_Unloaded"
+             Background="#181818"
+             Foreground="White">
     
     <UserControl.Resources>
         
@@ -139,7 +141,7 @@
                                  Style="{StaticResource RoundedPasswordBox}"
                                  MaxLength="128"/>
 
-                    <TextBlock Text="От 15 до 128 символов"
+                    <TextBlock Text="От 4 до 128 символов"
                                FontSize="13"
                                Foreground="#999999"
                                Margin="2,6,0,14"/>

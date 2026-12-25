@@ -91,17 +91,17 @@
                 </StackPanel>
             </RadioButton>
 
-            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent" Command="{Binding OpenLoginCommand}">
+            <RadioButton Style="{StaticResource RoundedButton}" Width="70" BorderThickness="0" Background="Transparent" Command="{Binding ProfileCommand}">
                 <StackPanel>
 
                     <iconPacks:PackIconMaterial 
-                        Kind="Login"
+                        Kind="{Binding ProfileButtonIcon}"
                         Width="20"
                         Height="20"
                         Foreground="White"
                         HorizontalAlignment="Center"/>
 
-                    <TextBlock Text="Профиль"
+                    <TextBlock Text="{Binding ProfileButtonText}"
                         Foreground="White"
                         HorizontalAlignment="Center"
                         />

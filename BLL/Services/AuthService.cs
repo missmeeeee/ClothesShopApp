@@ -127,10 +127,10 @@ namespace BLL.Services
                 throw new ArgumentException("Введите пароль");
             }
 
-            if (dto.Password.Length < 15)
+            if (dto.Password.Length < 4)
             {
                 throw new ArgumentException(
-                    "Пароль должен содержать минимум 15 символов");
+                    "Пароль должен содержать минимум 4 символов");
             }
 
             if (dto.Password.Length > 128)

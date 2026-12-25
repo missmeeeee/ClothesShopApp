@@ -27,6 +27,11 @@
             <DataTemplate DataType="{x:Type vm:RegistrationViewModel}">
                 <view:RegistrationView/>
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
+                <view:ProfileView/>
+            </DataTemplate>
+            
             <ResourceDictionary.MergedDictionaries>
 
                 <ResourceDictionary Source="/Resources/Button.xaml"/>

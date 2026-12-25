@@ -1,5 +1,7 @@
 ﻿using ClothesShopApp.Commands;
 using ClothesShopApp.Services;
+using Interfaces.Services;
+using MahApps.Metro.IconPacks;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -9,23 +11,40 @@ namespace ClothesShopApp.ViewModels
 {
     public class MainViewModel : BaseViewModel
     {
-        private readonly INavigationService _navigationService;
-        public BaseViewModel? CurrentView => _navigationService.CurrentView;
+        #region Зависимости
 
-        #region Комманды
+        private readonly INavigationService _navigationService;
+
+        private readonly ICurrentUserService _currentUserService;
+
+        #endregion
+
+        #region Команды
 
         public ICommand HomeCommand { get; }
         public ICommand CatalogCommand { get; }
         public ICommand BasketCommand { get; }
         public ICommand BackCommand { get; }
-        public ICommand OpenLoginCommand { get; }
+        public ICommand ProfileCommand { get; }
+
         #endregion
 
-        public MainViewModel(INavigationService navigationService)
+        #region Свойства
+
+        public BaseViewModel? CurrentView => _navigationService.CurrentView;
+        public bool IsAuthenticated => _currentUserService.IsAuthenticated;
+        public string ProfileButtonText => IsAuthenticated ? "Профиль" : "Войти";
+        public PackIconMaterialKind ProfileButtonIcon => IsAuthenticated ? PackIconMaterialKind.AccountOutline : PackIconMaterialKind.Login;
+
+        #endregion
+
+        public MainViewModel(INavigationService navigationService, ICurrentUserService currentUserService)
         {
             _navigationService = navigationService;
+            _currentUserService = currentUserService;
 
             _navigationService.CurrentViewChanged += OnCurrentViewChanged;
+            _currentUserService.UserChanged += OnUserChanged;
 
             HomeCommand = new AsyncRelayCommand(
                 _ => _navigationService.NavigateToAsync<HomeViewModel>());
@@ -40,15 +59,35 @@ namespace ClothesShopApp.ViewModels
                 _ => _navigationService.GoBackAsync(),
                 _ => _navigationService.CanGoBack);
 
-            OpenLoginCommand = new AsyncRelayCommand(
-                _ => _navigationService.NavigateToAsync<LoginViewModel>());
+            ProfileCommand = new AsyncRelayCommand(
+                _ => OpenProfileAsync());
         }
 
+        #region Методы
+        private async Task OpenProfileAsync()
+        {
+            if (_currentUserService.IsAuthenticated)
+            {
+                await _navigationService.NavigateToAsync<ProfileViewModel>();
+            } else
+            {
+                await _navigationService.NavigateToAsync<LoginViewModel>();
+            }
+        }
         private void OnCurrentViewChanged()
         {
             OnPropertyChanged(nameof(CurrentView));
 
             CommandManager.InvalidateRequerySuggested();
         }
+        private void OnUserChanged(object? sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(IsAuthenticated));
+
+            OnPropertyChanged(nameof(ProfileButtonText));
+
+            OnPropertyChanged(nameof(ProfileButtonIcon));
+        }
+        #endregion
     }
 }

@@ -71,5 +71,12 @@ namespace ClothesShopApp.Services
                 _isNavigating = false;
             }
         }
+
+        public void ClearHistory()
+        {
+            _history.Clear();
+
+            CurrentViewChanged?.Invoke();
+        }
     }
 }

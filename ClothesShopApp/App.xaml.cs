@@ -79,6 +79,7 @@ namespace ClothesShopApp
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<IPasswordService, PasswordService>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IOrderService, OrderService>();
 
             // ViewModels
             services.AddSingleton<MainViewModel>();
@@ -87,6 +88,7 @@ namespace ClothesShopApp
             services.AddSingleton<BasketViewModel>();
             services.AddSingleton<LoginViewModel>();
             services.AddSingleton<RegistrationViewModel>();
+            services.AddSingleton<ProfileViewModel>();
 
             // Windows
             services.AddSingleton<MainWindow>();
