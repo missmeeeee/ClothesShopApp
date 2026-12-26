@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Resources\Images\nike_white.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\BLL\BLL.csproj" />
   </ItemGroup>
 
@@ -18,6 +22,10 @@
     <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Resources\Images\nike_white.jpg" />
   </ItemGroup>
 	
 	<ItemGroup>

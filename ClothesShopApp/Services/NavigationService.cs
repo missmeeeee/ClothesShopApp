@@ -72,6 +72,16 @@ namespace ClothesShopApp.Services
             }
         }
 
+        public async Task NavigateToAsync<TViewModel>(int id) where TViewModel : BaseViewModel
+        {
+            if (_isNavigating) return;
+
+            // Создаст новый экземпляр со своим идентификатором
+            var viewModel = ActivatorUtilities.CreateInstance<TViewModel>(_serviceProvider, id);
+
+            await ChangeViewAsync(viewModel, true);
+        }
+
         public void ClearHistory()
         {
             _history.Clear();

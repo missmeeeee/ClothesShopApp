@@ -21,5 +21,10 @@ namespace Interfaces.Services
         /// Поиск товаров
         /// </summary>
         Task<List<ProductDTO>> SearchProductsAsync(string searchText, string? gender = null);
+
+        /// <summary>
+        /// Получение подробной информации о товаре
+        /// </summary>
+        Task<ProductDetailsDTO> GetProductDetailsAsync(int clothesId);
     }
 }

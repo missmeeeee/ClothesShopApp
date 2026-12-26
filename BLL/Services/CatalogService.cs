@@ -115,5 +115,55 @@ namespace BLL.Services
                     : 0
             };
         }
+
+        public async Task<ProductDetailsDTO> GetProductDetailsAsync(int clothesId)
+        {
+            var product = await _db.Clothes.GetByIdAsync(clothesId);
+
+            if (product == null)
+            {
+                throw new InvalidOperationException("Товар не найден");
+            }
+
+            if (!product.IsActive || !product.Category.IsActive)
+            {
+                throw new InvalidOperationException("Товар снят с продажи");
+            }
+
+            return new ProductDetailsDTO
+            {
+                ClothesId = product.ClothesId,
+
+                CategoryId = product.CategoryId,
+
+                CategoryName = product.Category.Name,
+
+                Name = product.Name,
+
+                Brand = product.Brand,
+
+                Description = product.Description,
+
+                Photo = product.Photo,
+
+                Gender = product.Gender,
+
+                Variants = product.ClothesParams
+            .Select(param => new ProductVariantDTO
+            {
+                ClothesParamsId = param.ClothesParamsId,
+
+                Size = param.Size,
+
+                Color = param.Color,
+
+                Price = param.Price,
+
+                Quantity = param.Quantity
+            })
+            .ToList()
+            };
+            
+        }
     }
 }

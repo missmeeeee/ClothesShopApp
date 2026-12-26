@@ -13,6 +13,7 @@ namespace ClothesShopApp.Services
         event Action? CurrentViewChanged; // Событие вызывается при изменении текущей страницы
 
         Task NavigateToAsync<TViewModel>() where TViewModel : BaseViewModel;
+        Task NavigateToAsync<TViewModel>(int id) where TViewModel : BaseViewModel;
         Task GoBackAsync(); // Возврат на предыдущюю страницу
 
         void ClearHistory();

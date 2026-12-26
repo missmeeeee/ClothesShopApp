@@ -31,6 +31,10 @@
             <DataTemplate DataType="{x:Type vm:ProfileViewModel}">
                 <view:ProfileView/>
             </DataTemplate>
+
+            <DataTemplate DataType="{x:Type vm:ProductDetailsViewModel}">
+                <view:ProductDetailsView/>
+            </DataTemplate>
             
             <ResourceDictionary.MergedDictionaries>
 

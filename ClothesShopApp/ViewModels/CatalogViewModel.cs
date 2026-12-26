@@ -17,6 +17,8 @@ namespace ClothesShopApp.ViewModels
 
         private readonly IServiceScopeFactory _scopeFactory;
 
+        private readonly INavigationService _navigationService;
+
         #endregion
 
         #region Поля
@@ -36,6 +38,8 @@ namespace ClothesShopApp.ViewModels
         private bool _isSearchMode;
 
         private int _pageVersion;
+
+        private bool _returningFromProduct;
 
         #endregion
 
@@ -192,12 +196,14 @@ namespace ClothesShopApp.ViewModels
         public ICommand BackCategoryCommand { get; }
         public ICommand SelectGenderCommand { get; }
         public ICommand SearchCommand { get; }
+        public ICommand OpenProductCommand { get; }
 
         #endregion
 
-        public CatalogViewModel(IServiceScopeFactory scopeFactory)
+        public CatalogViewModel(IServiceScopeFactory scopeFactory, INavigationService navigationService)
         {
             _scopeFactory = scopeFactory;
+            _navigationService = navigationService;
 
             OpenCategoryCommand = new AsyncRelayCommand(
                 async parameter =>
@@ -226,6 +232,19 @@ namespace ClothesShopApp.ViewModels
             SearchCommand = new AsyncRelayCommand(
                 _ => SearchAsync(),
                 _ => !IsBusy && !string.IsNullOrWhiteSpace(SearchText));
+            _navigationService = navigationService;
+
+            OpenProductCommand = new AsyncRelayCommand(
+                async parameter =>
+                {
+                    if (parameter is ProductDTO product)
+                    {
+                        _returningFromProduct = true;
+
+                        await _navigationService.NavigateToAsync<ProductDetailsViewModel>(product.ClothesId);
+                    }
+                },
+                _ => !IsBusy);
         }
 
         private async Task ExecuteAsync(Func<ICatalogService, int, Task> action)
@@ -437,6 +456,24 @@ namespace ClothesShopApp.ViewModels
         public async Task OnNavigatedToAsync()
         {
             ErrorMessage = "";
+
+            if (_returningFromProduct)
+            {
+                _returningFromProduct = false;
+
+                if(_isSearchMode && !string.IsNullOrWhiteSpace(SearchText))
+                {
+                    await SearchAsync();
+                }
+                else
+                {
+                    _isSearchMode = false;
+
+                    await ReloadCurrentLevelAsync();
+                }
+
+                return;
+            }
 
             _categoryHistory.Clear();
 
