@@ -80,6 +80,7 @@ namespace ClothesShopApp
             services.AddSingleton<IPasswordService, PasswordService>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IOrderService, OrderService>();
+            services.AddScoped<ICatalogService, CatalogService>();
 
             // ViewModels
             services.AddSingleton<MainViewModel>();

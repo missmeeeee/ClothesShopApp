@@ -6,8 +6,11 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:ClothesShopApp.View"
              mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800">
-    
+             d:DesignHeight="550" d:DesignWidth="500">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </UserControl.Resources>
     
     
     <Grid Margin="16, 12">
@@ -30,7 +33,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
                 <!-- Поиск -->
-                <Button Style="{StaticResource SearchButton}" Grid.Column="0" Background="Transparent" BorderThickness="0">
+                <Button Style="{StaticResource SearchButton}" Grid.Column="0" Background="Transparent" BorderThickness="0" Command="{Binding SearchCommand}">
                     <iconPacks:PackIconMaterial 
                         Kind="Magnify"
                         Foreground="White"
@@ -39,13 +42,22 @@
                 </Button>
                 <!-- Поле ввода -->
                 <TextBox Grid.Column="1"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                     Background="Transparent"
                     BorderThickness="0"
                     Foreground="White"
                     CaretBrush="White"
                     FontSize="16"
                     VerticalContentAlignment="Center"
-                   Margin="0,0,10,0"/>
+                   Margin="0,0,10,0">
+
+                    <TextBox.InputBindings>
+
+                        <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+
+                    </TextBox.InputBindings>
+                    
+                </TextBox>
             </Grid>
             
         </Border>
@@ -56,37 +68,172 @@
                 Height="40"
                 Margin="15,5">
 
-            <UniformGrid Columns="2">
+            <UniformGrid Columns="2" IsEnabled="{Binding IsNotBusy}">
 
                 <RadioButton Style="{StaticResource GenderRadioButton}" 
-                            Content="Женщинам"
-                            IsChecked="True"
-                            GroupName="Category"/>
+                             Content="Женщинам"
+                             GroupName="Category"   
+                             IsChecked="{Binding IsWomenSelected, Mode=OneWay}"
+                             Command="{Binding SelectGenderCommand}"
+                             CommandParameter="Женский"
+                             />
 
                 <RadioButton Style="{StaticResource GenderRadioButton}"
                             Content="Мужчинам"
-                            GroupName="Category"/>
+                            GroupName="Category"
+                             IsChecked="{Binding IsMenSelected, Mode=OneWay}"
+                             Command="{Binding SelectGenderCommand}"
+                             CommandParameter="Мужской"/>
 
             </UniformGrid>
 
         </Border>
 
-        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden">
+        <ScrollViewer Grid.Row="2" 
+                      VerticalScrollBarVisibility="Hidden" 
+                      HorizontalScrollBarVisibility="Disabled">
 
-            <StackPanel>
-                
+            <StackPanel Margin="15, 15"
+                        IsEnabled="{Binding IsNotBusy}">
+
+                <!-- Заголовок категории -->
+
+                <StackPanel Orientation="Horizontal"
+                            Margin="0, 0, 0, 20">
+
+                    <Button Background="Transparent"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Margin="0, 0, 12, 0"
+                            Command="{Binding BackCategoryCommand}"
+                            Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVisibility}}">
+
+                        <iconPacks:PackIconMaterial Kind="ArrowLeft"
+                                                    Foreground="White"
+                                                    Width="24"
+                                                    Height="24"/>
+
+                    </Button>
+
+                    <TextBlock Text="{Binding CategoryTitle}"
+                               Foreground="White"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
+                </StackPanel>
+
+                <!-- Индикатор загрузки -->
+                <ProgressBar Height="3"
+                             IsIndeterminate="True"
+                             Foreground="White"
+                             Background="#303030"
+                             Margin="0, 0, 0, 15"
+                             Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+
+                <!-- Ошибка -->
+
+                <TextBlock Text="{Binding ErrorMessage}"
+                   Foreground="#FF6259"
+                   FontSize="15"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding HasError,
+                   Converter={StaticResource BoolToVisibility}}"/>
+
                 <!-- Категории -->
-                <ItemsControl ItemsSource="{Binding Categories}">
-                    
+
+                <ItemsControl ItemsSource="{Binding Categories}"
+                              Visibility="{Binding IsCategoriesVisible, Converter={StaticResource BoolToVisibility}}">
+
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
 
-                            <Button Content="{Binding}" Style="{StaticResource CategoryButton}"/>
+                            <Button Content="{Binding Name}"
+                                    Style="{StaticResource CategoryButton}"
+                                    Command="{Binding DataContext.OpenCategoryCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"/>
 
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
-                    
+
                 </ItemsControl>
+                <!-- Временное отображение товаров -->
+
+                <ItemsControl ItemsSource="{Binding Products}"
+                      Visibility="{Binding IsProductsVisible,
+                      Converter={StaticResource BoolToVisibility}}">
+
+                    <ItemsControl.ItemTemplate>
+
+                        <DataTemplate>
+
+                            <Border Background="#2C2C2E"
+                            CornerRadius="10"
+                            Padding="16"
+                            Margin="0,0,0,12">
+
+                                <StackPanel>
+
+                                    <TextBlock Text="{Binding Brand}"
+                                       Foreground="#AAAAAA"
+                                       FontSize="14"/>
+
+                                    <TextBlock Text="{Binding Name}"
+                                       Foreground="White"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Margin="0,5"/>
+
+                                    <TextBlock Foreground="White"
+                                       FontSize="17">
+
+                                        <TextBlock.Style>
+
+                                            <Style TargetType="TextBlock">
+
+                                                <Setter Property="Text"
+                                                Value="{Binding MinPrice,
+                                                StringFormat=от {0:N0} ₽}"/>
+
+                                                <Style.Triggers>
+
+                                                    <DataTrigger Binding="{Binding IsAvailable}"
+                                                         Value="False">
+
+                                                        <Setter Property="Text"
+                                                        Value="Нет в наличии"/>
+
+                                                    </DataTrigger>
+
+                                                </Style.Triggers>
+
+                                            </Style>
+
+                                        </TextBlock.Style>
+
+                                    </TextBlock>
+
+                                </StackPanel>
+
+                            </Border>
+
+                        </DataTemplate>
+
+                    </ItemsControl.ItemTemplate>
+
+                </ItemsControl>
+
+                <!-- Пустой результат -->
+
+                <TextBlock Text="{Binding EmptyMessage}"
+                   Foreground="#999999"
+                   FontSize="17"
+                   HorizontalAlignment="Center"
+                   Margin="0,30"
+                   Visibility="{Binding IsEmpty,
+                   Converter={StaticResource BoolToVisibility}}"/>
+
+
             </StackPanel>
             
         </ScrollViewer>
